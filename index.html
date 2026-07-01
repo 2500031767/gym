@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KLU Gym Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --red:#c0392b;--red2:#e74c3c;--dark:#090909;--surface:#111;--surface2:#1a1a1a;
+      --surface3:#222;--border:#2a2a2a;--text:#f5f5f5;--muted:#777;
+      --green:#22c55e;--orange:#f97316;--blue:#3b82f6;
+    }
+    body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--text);min-height:100vh}
+
+    /* ===== HOME PAGE ===== */
+    #home-page{display:flex;flex-direction:column;min-height:100vh}
+    .home-header{background:#000;border-bottom:2px solid var(--red);padding:.65rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+    .home-logo{height:58px;width:auto;object-fit:contain}
+    .home-title{flex:1}
+    .home-title h1{font-size:1.05rem;font-weight:900;color:#fff;line-height:1.2}
+    .home-title p{font-size:10px;color:#888;margin-top:2px;letter-spacing:.5px}
+    .home-staff{display:flex;gap:1.25rem;font-size:11px;text-align:center}
+    .home-staff .staff-item strong{display:block;color:#fff;font-size:12px;font-weight:700}
+    .home-staff .staff-item span{color:var(--red2);font-size:10px}
+    .home-login-btns{display:flex;gap:.6rem;align-items:center}
+    .home-login-btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s}
+    .home-login-btn:hover,.home-login-btn.primary{border-color:var(--red2);color:var(--red2)}
+    .home-login-btn.primary{background:var(--red2);color:#fff}
+    .home-login-btn.primary:hover{background:var(--red)}
+    .home-red-bar{background:var(--red);padding:5px 0;text-align:center;font-size:11px;font-weight:600;letter-spacing:2px;color:#fff}
+    .home-hero{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:3rem 1.5rem;background:linear-gradient(135deg,#090909 0%,#1a0505 100%);text-align:center}
+    .home-hero h2{font-size:2rem;font-weight:900;color:#fff;margin-bottom:.75rem;line-height:1.2}
+    .home-hero p{font-size:1rem;color:var(--muted);max-width:520px;line-height:1.7;margin-bottom:2rem}
+    .hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+    .hero-btn{padding:13px 28px;border-radius:10px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .2s}
+    .hero-btn-primary{background:var(--red2);color:#fff;border:none}
+    .hero-btn-primary:hover{background:var(--red)}
+    .hero-btn-secondary{background:transparent;color:#fff;border:1px solid var(--border)}
+    .hero-btn-secondary:hover{border-color:var(--red2);color:var(--red2)}
+    .home-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1rem;padding:2rem 1.5rem;background:var(--surface);border-top:1px solid var(--border)}
+    .home-stat{text-align:center}
+    .home-stat-val{font-size:1.6rem;font-weight:900;color:var(--red2)}
+    .home-stat-lbl{font-size:11px;color:var(--muted);margin-top:3px}
+    .home-footer{background:#000;border-top:1px solid var(--border);padding:1rem 1.5rem;text-align:center;font-size:11px;color:var(--muted)}
+
+    /* ===== LOGIN PAGE ===== */
+    #login-page{display:none;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#090909 0%,#1a0505 100%);padding:1rem;flex-direction:column}
+    .login-box{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:2.5rem;width:100%;max-width:420px;box-shadow:0 0 60px rgba(192,57,43,.15)}
+    .login-logo{text-align:center;margin-bottom:1.5rem}
+    .login-logo img{height:70px;width:auto;object-fit:contain}
+    .login-logo h2{font-size:1rem;font-weight:800;margin-top:.6rem;color:#fff}
+    .login-logo p{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.5px}
+    .login-back{color:var(--muted);font-size:12px;cursor:pointer;margin-bottom:.75rem;display:flex;align-items:center;gap:5px;background:none;border:none;font-family:inherit}
+    .login-back:hover{color:var(--red2)}
+    .login-tabs{display:flex;background:var(--surface2);border-radius:10px;padding:4px;margin-bottom:1.5rem;gap:4px}
+    .login-tab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:600;cursor:pointer;border-radius:7px;color:var(--muted);transition:all .2s}
+    .login-tab.active{background:var(--red2);color:#fff}
+    .form-group{margin-bottom:1rem}
+    .form-group label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+    .form-group input,.form-group select{width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s}
+    .form-group input:focus,.form-group select:focus{border-color:var(--red2)}
+    .login-btn{width:100%;padding:11px;border-radius:10px;border:none;background:var(--red2);color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:.5rem}
+    .login-btn:hover{background:var(--red)}
+    .login-error{color:var(--red2);font-size:12px;text-align:center;margin-top:.75rem;display:none;padding:.5rem;background:rgba(231,76,60,.1);border-radius:8px}
+    .login-hint{font-size:11px;color:var(--muted);text-align:center;margin-top:.9rem;line-height:1.6}
+    .login-hint strong{color:#bbb}
+
+    /* ===== APP SHELL ===== */
+    #app{display:none;flex-direction:column;min-height:100vh}
+    header{background:#000;border-bottom:2px solid var(--red)}
+    .header-top{display:flex;align-items:center;gap:1rem;padding:.65rem 1.5rem;flex-wrap:wrap}
+    .logo-img{height:58px;width:auto;object-fit:contain}
+    .header-title{flex:1}
+    .header-title h1{font-size:1.05rem;font-weight:900;color:#fff;line-height:1.2}
+    .header-title p{font-size:10px;color:#888;margin-top:2px;letter-spacing:.5px}
+    .header-staff{display:flex;gap:1.25rem;font-size:11px;text-align:center}
+    .staff-item strong{display:block;color:#fff;font-size:12px;font-weight:700}
+    .staff-item span{color:var(--red2);font-size:10px}
+    .header-user{display:flex;align-items:center;gap:.6rem}
+    .user-badge{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:11px;color:#ccc}
+    .user-badge strong{color:var(--red2)}
+    .logout-btn{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;font-family:inherit;cursor:pointer}
+    .logout-btn:hover{border-color:var(--red2);color:var(--red2)}
+    .header-bottom{background:var(--red);padding:5px 0;text-align:center;font-size:11px;font-weight:600;letter-spacing:2px;color:#fff}
+
+    /* ===== NAV ===== */
+    .nav-tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto}
+    .nav-tab{padding:13px 16px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s}
+    .nav-tab:hover{color:var(--text)}
+    .nav-tab.active{color:var(--red2);border-bottom-color:var(--red2)}
+    .nav-tab.hidden{display:none}
+
+    /* ===== SECTIONS ===== */
+    .section{display:none;max-width:1150px;margin:0 auto;padding:2rem 1.5rem 4rem}
+    .section.active{display:block}
+    .section-title{font-size:1.05rem;font-weight:700;margin-bottom:.3rem}
+    .section-sub{font-size:12px;color:var(--muted);margin-bottom:1.25rem}
+
+    /* ===== STATS ===== */
+    .stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.9rem;margin-bottom:1.75rem}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.1rem}
+    .stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+    .stat-value{font-size:1.5rem;font-weight:900;letter-spacing:-1px}
+    .col-red{color:var(--red2)}.col-green{color:var(--green)}.col-orange{color:var(--orange)}.col-blue{color:var(--blue)}
+
+    /* ===== SLOTS ===== */
+    .slots-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem;margin-bottom:2rem}
+    .slot-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.1rem;position:relative;overflow:hidden;transition:transform .15s,border-color .15s}
+    .slot-card:hover:not(.full){transform:translateY(-2px);border-color:var(--red2)}
+    .slot-card.full{opacity:.55}
+    .slot-card.full::after{content:'FULL';position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:9px;font-weight:700;letter-spacing:1px;padding:2px 6px;border-radius:4px}
+    .slot-time{font-size:.95rem;font-weight:700;margin-bottom:2px}
+    .slot-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:.65rem}
+    .progress-wrap{height:5px;background:var(--surface3);border-radius:100px;overflow:hidden;margin-bottom:.45rem}
+    .progress-bar{height:100%;border-radius:100px;transition:width .4s}
+    .bar-green{background:var(--green)}.bar-orange{background:var(--orange)}.bar-red{background:var(--red2)}
+    .slot-count{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:.6rem}
+    .slot-count strong{color:var(--text)}
+    .book-btn{width:100%;padding:7px 0;border-radius:7px;border:1px solid var(--red2);background:transparent;color:var(--red2);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .15s,color .15s}
+    .book-btn:hover:not(:disabled){background:var(--red2);color:#fff}
+    .book-btn:disabled{border-color:var(--border);color:var(--muted);cursor:not-allowed}
+
+    /* ===== MODAL ===== */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:500;align-items:center;justify-content:center;padding:1rem}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.75rem;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:popIn .2s ease}
+    @keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+    .modal h2{font-size:1rem;font-weight:700;margin-bottom:.3rem}
+    .modal-time{color:var(--red2);font-size:.8rem;font-weight:600;margin-bottom:1.1rem}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+    .modal-actions{display:flex;gap:.7rem;margin-top:1.1rem}
+    .btn-cancel{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:13px;font-family:inherit;cursor:pointer}
+    .btn-confirm{flex:2;padding:9px;border-radius:8px;border:none;background:var(--red2);color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+    .btn-confirm:hover{background:var(--red)}
+
+    /* ===== BOOKINGS LIST ===== */
+    .booking-item{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:.8rem 1.1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;flex-wrap:wrap;gap:.5rem}
+    .booking-left{display:flex;align-items:center;gap:9px}
+    .b-avatar{width:36px;height:36px;border-radius:9px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--red2);flex-shrink:0}
+    .b-name{font-weight:600;font-size:12px}
+    .b-meta{font-size:10px;color:var(--muted);margin-top:1px}
+    .tag{background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:2px 7px;font-size:10px;color:var(--muted)}
+    .tag-red{border-color:rgba(192,57,43,.4);color:var(--red2)}
+    .tag-green{border-color:rgba(34,197,94,.4);color:var(--green)}
+
+    /* ===== ATTENDANCE ===== */
+    .date-bar{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+    .date-bar input,.date-bar select{padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;font-family:inherit;outline:none}
+    .date-bar input:focus,.date-bar select:focus{border-color:var(--red2)}
+    .date-bar button{padding:8px 14px;border-radius:8px;border:none;background:var(--red2);color:#fff;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+    .date-bar button:hover{background:var(--red)}
+    .att-table-wrap{overflow-x:auto}
+    .att-table{width:100%;border-collapse:collapse;font-size:12px}
+    .att-table th{background:var(--surface2);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:9px 10px;text-align:left;border-bottom:1px solid var(--border)}
+    .att-table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+    .att-table tr:hover td{background:var(--surface2)}
+    .att-status{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600}
+    .att-present{background:rgba(34,197,94,.15);color:var(--green)}
+    .att-absent{background:rgba(239,68,68,.1);color:var(--red2)}
+    .att-btn{padding:4px 10px;border-radius:5px;font-size:10px;font-family:inherit;cursor:pointer;border:none}
+    .att-btn-present{background:rgba(34,197,94,.15);color:var(--green);border:1px solid var(--green)}
+    .att-btn-absent{background:rgba(239,68,68,.1);color:var(--red2);border:1px solid var(--red2)}
+    .att-btn:hover{opacity:.8}
+    .generate-btn{padding:8px 16px;border-radius:8px;border:none;background:var(--blue);color:#fff;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+    .edit-btn{padding:4px 10px;border-radius:5px;font-size:10px;font-family:inherit;cursor:pointer;background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.4)}
+    .edit-btn:hover{background:var(--blue);color:#fff}
+    .del-btn{padding:4px 10px;border-radius:5px;font-size:10px;font-family:inherit;cursor:pointer;background:rgba(239,68,68,.1);color:var(--red2);border:1px solid rgba(239,68,68,.4)}
+    .del-btn:hover{background:var(--red2);color:#fff}
+    .action-cell{display:flex;gap:5px;flex-wrap:wrap}
+    .generate-btn:hover{background:#2563eb}
+
+    /* ===== ID CARDS ===== */
+    .id-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.25rem}
+    .id-card{background:linear-gradient(135deg,#111 0%,#1a0808 100%);border:2px solid var(--red);border-radius:14px;overflow:hidden}
+    .id-card-header{background:var(--red);padding:.6rem .9rem;display:flex;align-items:center;gap:8px}
+    .id-card-logo{height:32px;width:auto}
+    .id-card-ht h3{font-size:10px;font-weight:700;color:#fff;line-height:1.2}
+    .id-card-ht p{font-size:8px;color:rgba(255,255,255,.8)}
+    .id-card-body{padding:.9rem}
+    .id-card-top{display:flex;align-items:center;gap:.65rem;margin-bottom:.65rem}
+    .id-avatar{width:56px;height:56px;border-radius:9px;background:var(--surface3);border:2px solid var(--red);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--red2);flex-shrink:0}
+    .id-name{font-size:.9rem;font-weight:900;color:#fff}
+    .id-gymid{font-size:11px;color:var(--red2);font-weight:700;margin-top:2px}
+    .id-dept{font-size:9px;color:#aaa;margin-top:1px}
+    .id-details{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+    .id-detail{background:var(--surface3);border-radius:5px;padding:5px 7px}
+    .id-detail-label{color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:1px}
+    .id-detail-value{color:#fff;font-size:11px;font-weight:600}
+    .id-footer{background:var(--surface3);padding:.45rem .9rem;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--muted)}
+    .id-validity{background:var(--red);color:#fff;font-size:8px;font-weight:700;padding:2px 7px;border-radius:4px}
+    .print-btn{margin:.6rem .9rem;width:calc(100% - 1.8rem);padding:6px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;font-family:inherit;cursor:pointer}
+    .print-btn:hover{border-color:var(--red2);color:var(--red2)}
+
+    /* ===== REPORTS ===== */
+    .report-controls{display:flex;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center}
+    .report-controls select,.report-controls input{padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;font-family:inherit;outline:none}
+    .export-btn{padding:8px 14px;border-radius:8px;border:none;background:var(--red2);color:#fff;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+    .export-btn:hover{background:var(--red)}
+    .report-table-wrap{overflow-x:auto}
+    .report-table{width:100%;border-collapse:collapse;font-size:12px}
+    .report-table th{background:var(--surface2);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:9px 10px;text-align:left;border-bottom:1px solid var(--border)}
+    .report-table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+    .report-table tr:hover td{background:var(--surface2)}
+    .summary-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1rem;margin-bottom:1.5rem}
+    .summary-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem}
+    .summary-card h4{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+    .summary-card p{font-size:1.4rem;font-weight:900}
+    .divider{border:none;border-top:1px solid var(--border);margin:1.75rem 0}
+    .empty-state{text-align:center;padding:2.5rem;color:var(--muted);font-size:13px}
+
+    /* ===== STUDENT DASHBOARD ===== */
+    .my-card-wrap{max-width:380px}
+    .info-row{display:flex;justify-content:space-between;padding:.6rem .9rem;border-bottom:1px solid var(--border);font-size:12px}
+    .info-row:last-child{border-bottom:none}
+    .info-label{color:var(--muted)}
+    .info-value{color:#fff;font-weight:600}
+    .erp-badge{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.4);color:var(--blue);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700}
+
+    /* ===== TOAST ===== */
+    #toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:.6rem;pointer-events:none}
+    .toast{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:.85rem 1.1rem;min-width:250px;max-width:300px;display:flex;align-items:flex-start;gap:9px;animation:slideIn .3s ease forwards;pointer-events:all;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+    .toast.success{border-color:var(--green)}.toast.error{border-color:var(--red2)}.toast.warning{border-color:var(--orange)}
+    @keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes fadeOut{from{opacity:1}to{opacity:0;transform:translateX(40px)}}
+    .toast-icon{font-size:17px;flex-shrink:0}
+    .toast-body{flex:1}
+    .toast-title{font-size:12px;font-weight:600;margin-bottom:2px}
+    .toast-msg{font-size:11px;color:var(--muted);line-height:1.4}
+
+    /* ===== MEMBERS TABLE ===== */
+    .members-table-wrap{overflow-x:auto}
+    .members-table{width:100%;border-collapse:collapse;font-size:12px}
+    .members-table th{background:var(--surface2);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:9px 10px;text-align:left;border-bottom:1px solid var(--border)}
+    .members-table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+    .members-table tr:hover td{background:var(--surface2)}
+
+    @media(max-width:1024px){
+      .slots-grid{grid-template-columns:repeat(3,1fr)}
+    }
+    @media(max-width:640px){
+      .slots-grid{grid-template-columns:repeat(2,1fr)}
+      .header-staff,.home-staff{display:none}
+      .form-row{grid-template-columns:1fr}
+      .section{padding:1.25rem 1rem 3rem}
+      .nav-tab{padding:11px 10px;font-size:11px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== HOME PAGE ==================== -->
+<div id="home-page">
+  <div class="home-header">
+    <img class="home-logo" src="https://upload.wikimedia.org/wikipedia/en/thumb/e/e0/KL_University_logo.png/200px-KL_University_logo.png" onerror="this.style.display='none'" alt="KLU">
+    <div class="home-title">
+      <h1>KL University — Gym Management System</h1>
+      <p>DEPARTMENT OF PHYSICAL EDUCATION · GUNTUR CAMPUS</p>
+    </div>
+    <div class="home-staff">
+      <div class="staff-item"><strong>Dr. Kakarla Hari Kishore</strong><span>Director of Sports · 📞 9440959907</span></div>
+      <div class="staff-item"><strong>N. Girish</strong><span>Gym Trainer</span></div>
+      <div class="staff-item"><strong>B. Nagendra Babu</strong><span>Gym Trainer</span></div>
+    </div>
+    <div class="home-login-btns">
+      <button class="home-login-btn" onclick="showLogin('admin')">🔑 Admin Login</button>
+      <button class="home-login-btn primary" onclick="showLogin('student')">🎓 Student Login</button>
+    </div>
+  </div>
+  <div class="home-red-bar">KONERU LAKSHMAIAH EDUCATION FOUNDATION · ESTD. 1980</div>
+  <div class="home-hero">
+    <h2>Your Fitness Journey<br>Starts Here</h2>
+    <p>Book gym slots, track attendance, download membership ID cards, and access all gym services through KLU's digital gym management portal.</p>
+    <div class="hero-actions">
+      <button class="hero-btn hero-btn-primary" onclick="showLogin('student')">🎓 Student Portal</button>
+      <button class="hero-btn hero-btn-secondary" onclick="showLogin('admin')">🔑 Admin Portal</button>
+    </div>
+  </div>
+  <div class="home-stats">
+    <div class="home-stat"><div class="home-stat-val">10</div><div class="home-stat-lbl">Daily Slots</div></div>
+    <div class="home-stat"><div class="home-stat-val">50</div><div class="home-stat-lbl">Members per Slot</div></div>
+    <div class="home-stat"><div class="home-stat-val" id="home-stat-members">0</div><div class="home-stat-lbl">Active Members</div></div>
+    <div class="home-stat"><div class="home-stat-val">6AM–10PM</div><div class="home-stat-lbl">Gym Hours</div></div>
+  </div>
+  <div class="home-footer">© 2024 KL University Gym Management System · Department of Physical Education</div>
+</div>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="login-page" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#090909 0%,#1a0505 100%);padding:1rem">
+  <div class="login-box">
+    <button class="login-back" onclick="showHome()">← Back to Home</button>
+    <div class="login-logo">
+      <img src="https://upload.wikimedia.org/wikipedia/en/thumb/e/e0/KL_University_logo.png/200px-KL_University_logo.png" onerror="this.style.display='none'" alt="KLU">
+      <h2>KLU Gym Management</h2>
+      <p>DEPARTMENT OF PHYSICAL EDUCATION</p>
+    </div>
+    <div class="login-tabs">
+      <div class="login-tab active" id="tab-admin-btn" onclick="switchLoginTab('admin')">🔑 Admin Login</div>
+      <div class="login-tab" id="tab-student-btn" onclick="switchLoginTab('student')">🎓 Student Login</div>
+    </div>
+    <!-- Admin Form -->
+    <div id="admin-form">
+      <div class="form-group"><label>Username</label><input type="text" id="admin-user" placeholder="Enter admin username"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="admin-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin('admin')"></div>
+      <button class="login-btn" onclick="doLogin('admin')">Login as Admin</button>
+      <div class="login-hint">Credentials: <strong>admin</strong> / <strong>klu@gym2024</strong></div>
+    </div>
+    <!-- Student Form -->
+    <div id="student-form" style="display:none">
+      <div class="form-group"><label>College ID (Roll Number)</label><input type="text" id="stu-id" placeholder="e.g. 2200040001"></div>
+      <div class="form-group"><label>Last 4 Digits of Phone</label><input type="text" id="stu-phone4" placeholder="e.g. 3210" maxlength="4" onkeydown="if(event.key==='Enter')doLogin('student')"></div>
+      <button class="login-btn" onclick="doLogin('student')">Login as Student</button>
+      <div class="login-hint">Use your <strong>College ID</strong> and last <strong>4 digits</strong> of registered phone number</div>
+    </div>
+    <div class="login-error" id="login-error">❌ Invalid credentials. Please try again.</div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="app">
+  <header>
+    <div class="header-top">
+      <img class="logo-img" src="https://upload.wikimedia.org/wikipedia/en/thumb/e/e0/KL_University_logo.png/200px-KL_University_logo.png" onerror="this.style.display='none'" alt="KLU">
+      <div class="header-title">
+        <h1>KL University — Gym Management System</h1>
+        <p>DEPARTMENT OF PHYSICAL EDUCATION · GUNTUR CAMPUS</p>
+      </div>
+      <div class="header-staff">
+        <div class="staff-item"><strong>Dr. Kakarla Hari Kishore</strong><span>Director of Sports · 📞 9440959907</span></div>
+        <div class="staff-item"><strong>N. Girish</strong><span>Gym Trainer</span></div>
+        <div class="staff-item"><strong>B. Nagendra Babu</strong><span>Gym Trainer</span></div>
+      </div>
+      <div class="header-user">
+        <div class="user-badge" id="user-badge">Welcome, <strong id="user-name-display">User</strong></div>
+        <button class="logout-btn" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+    <div class="header-bottom">KLU GYM MANAGEMENT SYSTEM · DEPARTMENT OF PHYSICAL EDUCATION</div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav-tabs">
+    <!-- Admin Tabs -->
+    <div class="nav-tab admin-tab active" data-sec="dashboard" onclick="switchSection('dashboard')">📊 Dashboard</div>
+    <div class="nav-tab admin-tab" data-sec="slots" onclick="switchSection('slots')">📅 Slot Bookings</div>
+    <div class="nav-tab admin-tab" data-sec="members" onclick="switchSection('members')">👥 Members</div>
+    <div class="nav-tab admin-tab" data-sec="attendance" onclick="switchSection('attendance')">✅ Attendance</div>
+    <div class="nav-tab admin-tab" data-sec="idcards" onclick="switchSection('idcards')">🪪 ID Cards</div>
+    <div class="nav-tab admin-tab" data-sec="reports" onclick="switchSection('reports')">📈 Reports</div>
+    <!-- Student Tabs -->
+    <div class="nav-tab student-tab hidden" data-sec="my-dashboard" onclick="switchSection('my-dashboard')">🏋️ My Dashboard</div>
+    <div class="nav-tab student-tab hidden" data-sec="my-idcard" onclick="switchSection('my-idcard')">🪪 My ID Card</div>
+    <div class="nav-tab student-tab hidden" data-sec="my-attendance" onclick="switchSection('my-attendance')">📋 My Attendance</div>
+  </nav>
+
+  <!-- ===== ADMIN: DASHBOARD ===== -->
+  <div class="section active" id="sec-dashboard">
+    <div class="section-title">Dashboard Overview</div>
+    <div class="section-sub">Real-time gym statistics and today's activity</div>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-label">Total Members</div><div class="stat-value col-blue" id="stat-total">0</div></div>
+      <div class="stat-card"><div class="stat-label">Active Today</div><div class="stat-value col-green" id="stat-today">0</div></div>
+      <div class="stat-card"><div class="stat-label">Slots Available</div><div class="stat-value col-orange" id="stat-slots-avail">0</div></div>
+      <div class="stat-card"><div class="stat-label">Present Today</div><div class="stat-value col-red" id="stat-present">0</div></div>
+    </div>
+    <div class="section-title" style="margin-bottom:.5rem">Today's Slot Summary</div>
+    <div class="slots-grid" id="dash-slots"></div>
+    <div class="section-title" style="margin-bottom:.5rem">Recent Bookings</div>
+    <div id="dash-recent"></div>
+  </div>
+
+  <!-- ===== ADMIN: SLOT BOOKING (Admin side to book for students) ===== -->
+  <div class="section" id="sec-slots">
+    <div class="section-title">Slot Management</div>
+    <div class="section-sub">View all slots and book for students</div>
+    <div class="slots-grid" id="slots-grid"></div>
+    <div class="section-title" style="margin-bottom:.5rem">All Bookings</div>
+    <div id="all-bookings"></div>
+  </div>
+
+  <!-- ===== ADMIN: MEMBERS ===== -->
+  <div class="section" id="sec-members">
+    <div class="section-title">Member Directory</div>
+    <div class="section-sub">All registered gym members</div>
+    <div class="report-controls">
+      <input type="text" id="mem-search" placeholder="Search by name / ID / branch..." oninput="renderMembers()" style="flex:1;min-width:200px">
+      <select id="mem-slot-filter" onchange="renderMembers()">
+        <option value="">All Slots</option>
+      </select>
+      <button class="export-btn" onclick="exportMembers()">⬇ Export CSV</button>
+    </div>
+    <div class="members-table-wrap">
+      <table class="members-table">
+        <thead><tr>
+          <th>#</th><th>Name</th><th>College ID</th><th>Branch</th><th>Year</th>
+          <th>Phone</th><th>ERP Ref</th><th>Slot</th><th>Membership</th><th>Valid Until</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="mem-tbody"></tbody>
+      </table>
+    </div>
+    <div id="mem-empty" class="empty-state" style="display:none">No members yet.</div>
+  </div>
+
+  <!-- ===== ADMIN: ATTENDANCE ===== -->
+  <div class="section" id="sec-attendance">
+    <div class="section-title">Attendance Management</div>
+    <div class="section-sub">Mark and track gym attendance by date and slot</div>
+    <div class="date-bar">
+      <input type="date" id="att-date">
+      <select id="att-slot-select">
+        <option value="">All Slots</option>
+      </select>
+      <button onclick="generateAttendance()">⚡ Generate Table</button>
+      <button class="generate-btn" onclick="exportAttendance()">⬇ Export CSV</button>
+    </div>
+    <div class="att-table-wrap" id="att-table-wrap">
+      <table class="att-table" id="att-table" style="display:none">
+        <thead><tr>
+          <th>#</th><th>Name</th><th>College ID</th><th>Branch</th><th>Year</th>
+          <th>Slot</th><th>ERP Ref</th><th>Status</th><th>Action</th>
+        </tr></thead>
+        <tbody id="att-tbody"></tbody>
+      </table>
+      <div id="att-empty" class="empty-state">Select a date and click "Generate Table" to load attendance.</div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN: ID CARDS ===== -->
+  <div class="section" id="sec-idcards">
+    <div class="section-title">Member ID Cards</div>
+    <div class="section-sub">Print and download ID cards for all members</div>
+    <div class="report-controls">
+      <input type="text" id="id-search" placeholder="Search member..." oninput="renderIDCards()" style="flex:1;min-width:200px">
+      <button class="export-btn" onclick="printAllCards()">🖨 Print All</button>
+    </div>
+    <div class="id-cards-grid" id="id-cards-grid"></div>
+    <div id="id-empty" class="empty-state" style="display:none">No members found.</div>
+  </div>
+
+  <!-- ===== ADMIN: REPORTS ===== -->
+  <div class="section" id="sec-reports">
+    <div class="section-title">Reports & Analytics</div>
+    <div class="section-sub">View detailed attendance and membership reports</div>
+    <div class="summary-cards">
+      <div class="summary-card"><h4>Total Members</h4><p id="rpt-total" class="col-blue">0</p></div>
+      <div class="summary-card"><h4>Semester Members</h4><p id="rpt-sem" class="col-orange">0</p></div>
+      <div class="summary-card"><h4>Annual Members</h4><p id="rpt-annual" class="col-green">0</p></div>
+      <div class="summary-card"><h4>Attendance Records</h4><p id="rpt-att" class="col-red">0</p></div>
+    </div>
+    <hr class="divider">
+    <div class="report-controls">
+      <select id="rpt-type" onchange="renderReports()">
+        <option value="members">Member Report</option>
+        <option value="attendance">Attendance Report</option>
+      </select>
+      <input type="month" id="rpt-month" onchange="renderReports()">
+      <input type="text" id="rpt-search" placeholder="Search..." oninput="renderReports()" style="flex:1;min-width:160px">
+      <button class="export-btn" onclick="exportReport()">⬇ Export CSV</button>
+    </div>
+    <div class="report-table-wrap">
+      <table class="report-table" id="rpt-table">
+        <thead id="rpt-thead"></thead>
+        <tbody id="rpt-tbody"></tbody>
+      </table>
+    </div>
+    <div id="rpt-empty" class="empty-state" style="display:none">No data found.</div>
+  </div>
+
+  <!-- ===== STUDENT: MY DASHBOARD ===== -->
+  <div class="section" id="sec-my-dashboard">
+    <div class="section-title">My Gym Dashboard</div>
+    <div class="section-sub" id="stu-welcome-sub">Welcome!</div>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-label">Slot</div><div class="stat-value col-blue" id="stu-stat-slot">–</div></div>
+      <div class="stat-card"><div class="stat-label">Membership</div><div class="stat-value col-green" id="stu-stat-membership">–</div></div>
+      <div class="stat-card"><div class="stat-label">Valid Until</div><div class="stat-value col-orange" id="stu-stat-valid">–</div></div>
+      <div class="stat-card"><div class="stat-label">Days Present</div><div class="stat-value col-red" id="stu-stat-present">0</div></div>
+    </div>
+    <div class="section-title" style="margin-bottom:.75rem">My Details</div>
+    <div class="stat-card" style="max-width:450px">
+      <div class="info-row"><span class="info-label">Full Name</span><span class="info-value" id="stu-info-name">–</span></div>
+      <div class="info-row"><span class="info-label">College ID</span><span class="info-value" id="stu-info-id">–</span></div>
+      <div class="info-row"><span class="info-label">Branch</span><span class="info-value" id="stu-info-branch">–</span></div>
+      <div class="info-row"><span class="info-label">Year</span><span class="info-value" id="stu-info-year">–</span></div>
+      <div class="info-row"><span class="info-label">Phone</span><span class="info-value" id="stu-info-phone">–</span></div>
+      <div class="info-row"><span class="info-label">ERP Reference No.</span><span class="info-value"><span class="erp-badge" id="stu-info-erp">–</span></span></div>
+      <div class="info-row"><span class="info-label">Gym ID</span><span class="info-value" id="stu-info-gymid">–</span></div>
+    </div>
+  </div>
+
+  <!-- ===== STUDENT: MY ID CARD ===== -->
+  <div class="section" id="sec-my-idcard">
+    <div class="section-title">My Membership ID Card</div>
+    <div class="section-sub">Download or print your gym membership card</div>
+    <div class="id-cards-grid" id="my-id-card-wrap"></div>
+  </div>
+
+  <!-- ===== STUDENT: MY ATTENDANCE ===== -->
+  <div class="section" id="sec-my-attendance">
+    <div class="section-title">My Attendance Record</div>
+    <div class="section-sub">View your gym attendance history</div>
+    <div class="summary-cards">
+      <div class="summary-card"><h4>Total Present</h4><p id="stu-att-present" class="col-green">0</p></div>
+      <div class="summary-card"><h4>Total Absent</h4><p id="stu-att-absent" class="col-red">0</p></div>
+      <div class="summary-card"><h4>Attendance %</h4><p id="stu-att-pct" class="col-blue">0%</p></div>
+    </div>
+    <div class="att-table-wrap">
+      <table class="att-table" id="stu-att-table">
+        <thead><tr><th>#</th><th>Date</th><th>Slot</th><th>Status</th></tr></thead>
+        <tbody id="stu-att-tbody"></tbody>
+      </table>
+    </div>
+    <div id="stu-att-empty" class="empty-state" style="display:none">No attendance records yet.</div>
+  </div>
+</div>
+
+<!-- ===== BOOKING MODAL ===== -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>📋 Reserve Gym Slot</h2>
+    <div class="modal-time" id="modal-time-label"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="inp-name" placeholder="e.g. Rajesh Kumar"></div>
+      <div class="form-group"><label>College ID *</label><input type="text" id="inp-collegeid" placeholder="e.g. 2200040001"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone Number *</label><input type="tel" id="inp-phone" placeholder="e.g. 9876543210" maxlength="10"></div>
+      <div class="form-group"><label>Branch / Dept *</label><input type="text" id="inp-branch" placeholder="e.g. CSE, ECE"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Year of Study *</label>
+        <select id="inp-year">
+          <option value="">Select Year</option>
+          <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+          <option>PG 1st Year</option><option>PG 2nd Year</option><option>Staff / Faculty</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="inp-gender"><option>Male</option><option>Female</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ERP Reference Number *</label>
+      <input type="text" id="inp-erp" placeholder="e.g. ERP2024001234">
+    </div>
+    <div class="form-group">
+      <label>Membership Type *</label>
+      <select id="inp-type">
+        <option value="Semester">Semester (6 Months)</option>
+        <option value="Annual">Annual (12 Months)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmBooking()">✅ Confirm &amp; Generate ID</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<!-- ===== EDIT MEMBER MODAL ===== -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h2>✏️ Edit Member</h2>
+    <div class="modal-time" id="edit-modal-sub"></div>
+    <input type="hidden" id="edit-original-id">
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="edit-name" placeholder="Full Name"></div>
+      <div class="form-group"><label>College ID *</label><input type="text" id="edit-collegeid" placeholder="College ID"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone Number *</label><input type="tel" id="edit-phone" placeholder="10-digit phone" maxlength="10"></div>
+      <div class="form-group"><label>Branch / Dept *</label><input type="text" id="edit-branch" placeholder="e.g. CSE"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Year of Study *</label>
+        <select id="edit-year">
+          <option value="">Select Year</option>
+          <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+          <option>PG 1st Year</option><option>PG 2nd Year</option><option>Staff / Faculty</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="edit-gender"><option>Male</option><option>Female</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ERP Reference Number *</label>
+      <input type="text" id="edit-erp" placeholder="ERP Reference">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Membership Type *</label>
+        <select id="edit-type">
+          <option value="Semester">Semester (6 Months)</option>
+          <option value="Annual">Annual (12 Months)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Slot *</label>
+        <select id="edit-slot"></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-confirm" onclick="saveEdit()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== LOCALSTORAGE LAYER =====================
+function getMembers()    { return JSON.parse(localStorage.getItem('klu_members') || '[]'); }
+function saveMembers(m)  { localStorage.setItem('klu_members', JSON.stringify(m)); }
+function getAttendance() { return JSON.parse(localStorage.getItem('klu_attendance') || '{}'); }
+function saveAttendance(a){ localStorage.setItem('klu_attendance', JSON.stringify(a)); }
+
+function saveMembers_add(member) {
+  var members = getMembers();
+  if (members.find(function(m){ return m.collegeId === member.collegeId; })) {
+    throw new Error('College ID already registered');
+  }
+  members.push(member);
+  saveMembers(members);
+}
+
+function saveMembers_update(originalId, updated) {
+  var members = getMembers();
+  var idx = members.findIndex(function(m){ return m.collegeId === originalId; });
+  if (idx === -1) throw new Error('Member not found');
+  members[idx] = updated;
+  saveMembers(members);
+  // Update attendance keys if collegeId changed
+  if (updated.collegeId !== originalId) {
+    var att = getAttendance();
+    var newAtt = {};
+    Object.keys(att).forEach(function(k) {
+      newAtt[k.endsWith('_' + originalId) ? k.replace('_' + originalId, '_' + updated.collegeId) : k] = att[k];
+    });
+    saveAttendance(newAtt);
+  }
+}
+
+function saveMembers_delete(collegeId) {
+  saveMembers(getMembers().filter(function(m){ return m.collegeId !== collegeId; }));
+  var att = getAttendance();
+  var newAtt = {};
+  Object.keys(att).forEach(function(k){ if (!k.endsWith('_' + collegeId)) newAtt[k] = att[k]; });
+  saveAttendance(newAtt);
+}
+
+function saveAttendanceMark(date, collegeId, status) {
+  var att = getAttendance();
+  att[date + '_' + collegeId] = status;
+  saveAttendance(att);
+}
+
+// ===================== DATA =====================
+var slotDefs = [
+  {s:6,e:7},{s:7,e:8},{s:14,e:15},{s:15,e:16},{s:16,e:17},
+  {s:17,e:18},{s:18,e:19},{s:19,e:20},{s:20,e:21},{s:21,e:22}
+];
+
+function fmtHour(h) {
+  if (h < 12) return h + ':00 AM';
+  if (h === 12) return '12:00 PM';
+  return (h - 12) + ':00 PM';
+}
+function slotSession(h) {
+  if (h < 12) return 'Morning Session';
+  if (h < 17) return 'Afternoon Session';
+  return 'Evening Session';
+}
+
+var SLOTS = slotDefs.map(function(x, i) {
+  return {
+    id: 'S' + i,
+    start: x.s,
+    end: x.e,
+    time: fmtHour(x.s) + ' - ' + fmtHour(x.e),
+    label: slotSession(x.s)
+  };
+});
+var CAPACITY = 50;
+var ADMIN_USER = 'admin';
+var ADMIN_PASS = 'klu@gym2024';
+
+// Storage is handled by API layer above
+
+// Current session
+var currentRole = null; // 'admin' | 'student'
+var currentMember = null;
+var currentModalSlot = null;
+
+// ===================== HOME / LOGIN NAV =====================
+function showHome(){
+  document.getElementById('home-page').style.display='flex';
+  document.getElementById('login-page').style.display='none';
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-error').style.display='none';
+  var el=document.getElementById('home-stat-members');
+  if(el) el.textContent=getMembers().length;
+}
+function showLogin(tab){
+  document.getElementById('home-page').style.display='none';
+  document.getElementById('login-page').style.display='flex';
+  document.getElementById('app').style.display='none';
+  switchLoginTab(tab||'admin');
+}
+function switchLoginTab(t){
+  document.getElementById('admin-form').style.display=(t==='admin')?'block':'none';
+  document.getElementById('student-form').style.display=(t==='student')?'block':'none';
+  document.getElementById('tab-admin-btn').className='login-tab'+(t==='admin'?' active':'');
+  document.getElementById('tab-student-btn').className='login-tab'+(t==='student'?' active':'');
+  document.getElementById('login-error').style.display='none';
+}
+
+function doLogin(role){
+  var err=document.getElementById('login-error');
+  err.style.display='none';
+  if(role==='admin'){
+    var u=document.getElementById('admin-user').value.trim();
+    var p=document.getElementById('admin-pass').value;
+    if(u===ADMIN_USER&&p===ADMIN_PASS){
+      currentRole='admin'; currentMember=null;
+      bootApp();
+    } else {err.style.display='block';}
+  } else {
+    var id=document.getElementById('stu-id').value.trim().toUpperCase();
+    var ph=document.getElementById('stu-phone4').value.trim();
+    var members=getMembers();
+    var found=members.find(function(m){
+      return m.collegeId.toUpperCase()===id && m.phone.slice(-4)===ph;
+    });
+    if(found){
+      currentRole='student'; currentMember=found;
+      bootApp();
+    } else {err.style.display='block';}
+  }
+}
+
+function doLogout(){
+  currentRole=null; currentMember=null;
+  document.getElementById('admin-user').value='';
+  document.getElementById('admin-pass').value='';
+  document.getElementById('stu-id').value='';
+  document.getElementById('stu-phone4').value='';
+  showHome();
+}
+
+// ===================== APP BOOT =====================
+function bootApp(){
+  document.getElementById('home-page').style.display='none';
+  document.getElementById('login-page').style.display='none';
+  var app=document.getElementById('app');
+  app.style.display='flex';
+
+  // Show/hide tabs
+  document.querySelectorAll('.admin-tab').forEach(function(t){t.classList.toggle('hidden',currentRole!=='admin')});
+  document.querySelectorAll('.student-tab').forEach(function(t){t.classList.toggle('hidden',currentRole!=='student')});
+
+  // User badge
+  var name=currentRole==='admin'?'Admin':currentMember.name;
+  document.getElementById('user-name-display').textContent=name;
+
+  // Populate slot filters
+  populateSlotFilters();
+
+  if(currentRole==='admin'){
+    switchSection('dashboard');
+  } else {
+    switchSection('my-dashboard');
+  }
+}
+
+function populateSlotFilters(){
+  var selects=['mem-slot-filter','att-slot-select'];
+  selects.forEach(function(sid){
+    var sel=document.getElementById(sid);
+    if(!sel)return;
+    sel.innerHTML='<option value="">All Slots</option>';
+    SLOTS.forEach(function(s){
+      var o=document.createElement('option');
+      o.value=s.id; o.textContent=s.time+' ('+s.label+')';
+      sel.appendChild(o);
+    });
+  });
+}
+
+// ===================== SECTION SWITCHING =====================
+function switchSection(sec){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active')});
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active')});
+  var el=document.getElementById('sec-'+sec);
+  if(el)el.classList.add('active');
+  var tab=document.querySelector('[data-sec="'+sec+'"]');
+  if(tab)tab.classList.add('active');
+
+  // Render on switch
+  if(sec==='dashboard')renderDashboard();
+  else if(sec==='slots')renderSlots();
+  else if(sec==='members')renderMembers();
+  else if(sec==='attendance'){setTodayDate();renderAttendanceSelects();}
+  else if(sec==='idcards')renderIDCards();
+  else if(sec==='reports'){renderReportSummary();renderReports();}
+  else if(sec==='my-dashboard')renderStudentDashboard();
+  else if(sec==='my-idcard')renderMyIDCard();
+  else if(sec==='my-attendance')renderMyAttendance();
+}
+
+function setTodayDate(){
+  var d=document.getElementById('att-date');
+  if(d&&!d.value)d.value=new Date().toISOString().split('T')[0];
+}
+function renderAttendanceSelects(){
+  // Already handled by populateSlotFilters on boot
+}
+
+// ===================== HELPERS =====================
+function slotById(id){return SLOTS.find(function(s){return s.id===id})||{}}
+function membersInSlot(sid){return getMembers().filter(function(m){return m.slotId===sid})}
+function gymId(m){return 'KLU-GYM-'+m.collegeId.slice(-4)+'-'+m.phone.slice(-4)}
+function validUntil(m){
+  var d=new Date(m.joinDate||new Date());
+  d.setMonth(d.getMonth()+(m.membership==='Annual'?12:6));
+  return d.toISOString().split('T')[0];
+}
+function barClass(pct){return pct>=80?'bar-red':pct>=50?'bar-orange':'bar-green'}
+
+// ===================== DASHBOARD =====================
+function renderDashboard(){
+  var members=getMembers();
+  document.getElementById('stat-total').textContent=members.length;
+  var today=new Date().toISOString().split('T')[0];
+  var att=getAttendance();
+  var presentToday=0;
+  members.forEach(function(m){
+    var key=today+'_'+m.collegeId;
+    if(att[key]==='present')presentToday++;
+  });
+  document.getElementById('stat-today').textContent=members.length;
+  document.getElementById('stat-present').textContent=presentToday;
+  var avail=SLOTS.reduce(function(a,s){return a+(CAPACITY-membersInSlot(s.id).length)},0);
+  document.getElementById('stat-slots-avail').textContent=avail;
+
+  // Slot cards
+  var g=document.getElementById('dash-slots'); g.innerHTML='';
+  SLOTS.forEach(function(s){
+    var cnt=membersInSlot(s.id).length;
+    var pct=Math.round(cnt/CAPACITY*100);
+    g.innerHTML+=slotCardHTML(s,cnt,pct,false);
+  });
+
+  // Recent bookings
+  var rb=document.getElementById('dash-recent'); rb.innerHTML='';
+  var recent=members.slice(-5).reverse();
+  if(!recent.length){rb.innerHTML='<div class="empty-state">No bookings yet.</div>';return;}
+  recent.forEach(function(m){
+    rb.innerHTML+=bookingItemHTML(m);
+  });
+}
+
+function slotCardHTML(s,cnt,pct,clickable){
+  var full=cnt>=CAPACITY;
+  var bc=barClass(pct);
+  var btn=clickable&&!full?'<button class="book-btn" onclick="openModal(\''+s.id+'\')">Reserve Spot</button>':'<button class="book-btn" disabled>'+(full?'Full':'Manage')+'</button>';
+  return '<div class="slot-card'+(full?' full':'')+'">'+
+    '<div class="slot-time">'+s.time+'</div>'+
+    '<div class="slot-lbl">'+s.label+'</div>'+
+    '<div class="progress-wrap"><div class="progress-bar '+bc+'" style="width:'+pct+'%"></div></div>'+
+    '<div class="slot-count"><span>'+cnt+' / '+CAPACITY+' booked</span><strong>'+pct+'%</strong></div>'+
+    btn+'</div>';
+}
+
+function bookingItemHTML(m){
+  var init=(m.name||'?').split(' ').map(function(w){return w[0]}).join('').toUpperCase().slice(0,2);
+  var sl=slotById(m.slotId);
+  var cid=m.collegeId;
+  return '<div class="booking-item">'+
+    '<div class="booking-left">'+
+    '<div class="b-avatar">'+init+'</div>'+
+    '<div><div class="b-name">'+m.name+'</div>'+
+    '<div class="b-meta">'+m.collegeId+' · '+m.branch+' · '+(sl.time||m.slotId)+'</div></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+
+    '<span class="tag">'+m.year+'</span>'+
+    '<span class="tag tag-red">'+m.membership+'</span>'+
+    (m.erpRef?'<span class="tag" style="color:var(--blue)">ERP: '+m.erpRef+'</span>':'')+
+    '<button class="edit-btn" onclick="openEditModal(\''+cid+'\')">✏️ Edit</button>'+
+    '<button class="del-btn" onclick="deleteMember(\''+cid+'\')">🗑 Delete</button>'+
+    '</div></div>';
+}
+
+// ===================== SLOTS =====================
+function renderSlots(){
+  var g=document.getElementById('slots-grid'); g.innerHTML='';
+  SLOTS.forEach(function(s){
+    var cnt=membersInSlot(s.id).length;
+    var pct=Math.round(cnt/CAPACITY*100);
+    g.innerHTML+=slotCardHTML(s,cnt,pct,true);
+  });
+  var ab=document.getElementById('all-bookings'); ab.innerHTML='';
+  var members=getMembers();
+  if(!members.length){ab.innerHTML='<div class="empty-state">No bookings yet.</div>';return;}
+  members.slice().reverse().forEach(function(m){ab.innerHTML+=bookingItemHTML(m);});
+}
+
+// ===================== BOOKING MODAL =====================
+function openModal(slotId){
+  currentModalSlot=slotId;
+  var s=slotById(slotId);
+  document.getElementById('modal-time-label').textContent='Slot: '+s.time+' ('+s.label+')';
+  // Clear inputs
+  ['inp-name','inp-collegeid','inp-phone','inp-branch','inp-erp'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('inp-year').value='';
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+function confirmBooking(){
+  var name=document.getElementById('inp-name').value.trim();
+  var cid=document.getElementById('inp-collegeid').value.trim().toUpperCase();
+  var phone=document.getElementById('inp-phone').value.trim();
+  var branch=document.getElementById('inp-branch').value.trim();
+  var year=document.getElementById('inp-year').value;
+  var gender=document.getElementById('inp-gender').value;
+  var erp=document.getElementById('inp-erp').value.trim();
+  var membership=document.getElementById('inp-type').value;
+
+  if(!name||!cid||!phone||!branch||!year){
+    showToast('error','Missing Fields','Please fill all required fields.');return;
+  }
+  if(!/^\d{10}$/.test(phone)){
+    showToast('error','Invalid Phone','Enter a valid 10-digit phone number.');return;
+  }
+  if(!erp){showToast('error','ERP Required','Please enter the ERP reference number.');return;}
+
+  var members=getMembers();
+  if(members.find(function(m){return m.collegeId===cid})){
+    showToast('warning','Already Registered','This College ID is already booked.');return;
+  }
+  var cnt=membersInSlot(currentModalSlot).length;
+  if(cnt>=CAPACITY){showToast('error','Slot Full','This slot is fully booked.');return;}
+
+  var member={
+    name:name,collegeId:cid,phone:phone,branch:branch,
+    year:year,gender:gender,erpRef:erp,membership:membership,
+    slotId:currentModalSlot,joinDate:new Date().toISOString().split('T')[0]
+  };
+  try {
+    saveMembers_add(member);
+  } catch(e) {
+    showToast('error','Error', e.message); return;
+  }
+  closeModal();
+  showToast('success','Booking Confirmed',''+name+' has been registered. ID: '+gymId(member));
+  renderSlots();
+  renderDashboard();
+}
+
+// ===================== MEMBERS =====================
+function renderMembers(){
+  var members=getMembers();
+  var q=(document.getElementById('mem-search').value||'').toLowerCase();
+  var sf=document.getElementById('mem-slot-filter').value;
+  var filtered=members.filter(function(m){
+    var match=!q||(m.name.toLowerCase().includes(q)||m.collegeId.toLowerCase().includes(q)||m.branch.toLowerCase().includes(q));
+    var sMatch=!sf||(m.slotId===sf);
+    return match&&sMatch;
+  });
+  var tbody=document.getElementById('mem-tbody');
+  var empty=document.getElementById('mem-empty');
+  if(!filtered.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  tbody.innerHTML=filtered.map(function(m,i){
+    var sl=slotById(m.slotId);
+    var cid=m.collegeId;
+    return '<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td>'+m.name+'</td>'+
+      '<td>'+m.collegeId+'</td>'+
+      '<td>'+m.branch+'</td>'+
+      '<td>'+m.year+'</td>'+
+      '<td>'+m.phone+'</td>'+
+      '<td><span class="erp-badge">'+m.erpRef+'</span></td>'+
+      '<td>'+sl.time+'</td>'+
+      '<td><span class="tag tag-red">'+m.membership+'</span></td>'+
+      '<td>'+validUntil(m)+'</td>'+
+      '<td><div class="action-cell">'+
+        '<button class="edit-btn" onclick="openEditModal(\''+cid+'\')">✏️ Edit</button>'+
+        '<button class="del-btn" onclick="deleteMember(\''+cid+'\')">🗑 Delete</button>'+
+      '</div></td>'+
+    '</tr>';
+  }).join('');
+}
+
+function exportMembers(){
+  var members=getMembers();
+  var rows=[['#','Name','College ID','Branch','Year','Phone','ERP Ref','Slot','Membership','Valid Until']];
+  members.forEach(function(m,i){
+    rows.push([i+1,m.name,m.collegeId,m.branch,m.year,m.phone,m.erpRef,slotById(m.slotId).time,m.membership,validUntil(m)]);
+  });
+  downloadCSV(rows,'members.csv');
+}
+
+// ===================== EDIT MEMBER =====================
+function openEditModal(collegeId){
+  var members=getMembers();
+  var m=members.find(function(x){return x.collegeId===collegeId});
+  if(!m){showToast('error','Not Found','Member not found.');return;}
+
+  // Populate slot dropdown
+  var sel=document.getElementById('edit-slot');
+  sel.innerHTML='';
+  SLOTS.forEach(function(s){
+    var o=document.createElement('option');
+    o.value=s.id; o.textContent=s.time+' ('+s.label+')';
+    if(s.id===m.slotId) o.selected=true;
+    sel.appendChild(o);
+  });
+
+  document.getElementById('edit-original-id').value=collegeId;
+  document.getElementById('edit-modal-sub').textContent='Editing: '+m.name+' · '+m.collegeId;
+  document.getElementById('edit-name').value=m.name;
+  document.getElementById('edit-collegeid').value=m.collegeId;
+  document.getElementById('edit-phone').value=m.phone;
+  document.getElementById('edit-branch').value=m.branch;
+  document.getElementById('edit-year').value=m.year;
+  document.getElementById('edit-gender').value=m.gender;
+  document.getElementById('edit-erp').value=m.erpRef||'';
+  document.getElementById('edit-type').value=m.membership;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeEditModal(){
+  document.getElementById('edit-modal').classList.remove('open');
+}
+
+function saveEdit(){
+  var originalId=document.getElementById('edit-original-id').value;
+  var name=document.getElementById('edit-name').value.trim();
+  var cid=document.getElementById('edit-collegeid').value.trim().toUpperCase();
+  var phone=document.getElementById('edit-phone').value.trim();
+  var branch=document.getElementById('edit-branch').value.trim();
+  var year=document.getElementById('edit-year').value;
+  var gender=document.getElementById('edit-gender').value;
+  var erp=document.getElementById('edit-erp').value.trim();
+  var membership=document.getElementById('edit-type').value;
+  var slotId=document.getElementById('edit-slot').value;
+
+  if(!name||!cid||!phone||!branch||!year){
+    showToast('error','Missing Fields','Please fill all required fields.');return;
+  }
+  if(!/^\d{10}$/.test(phone)){
+    showToast('error','Invalid Phone','Enter a valid 10-digit phone number.');return;
+  }
+  if(!erp){showToast('error','ERP Required','Please enter the ERP reference number.');return;}
+
+  var members=getMembers();
+  if(cid!==originalId && members.find(function(m){return m.collegeId===cid})){
+    showToast('warning','Duplicate ID','This College ID is already registered.');return;
+  }
+  var existing=members.find(function(m){return m.collegeId===originalId});
+  if(!existing){showToast('error','Error','Member not found.');return;}
+
+  var updated={name:name,collegeId:cid,phone:phone,branch:branch,year:year,
+    gender:gender,erpRef:erp,membership:membership,slotId:slotId,joinDate:existing.joinDate};
+
+  try {
+    saveMembers_update(originalId, updated);
+  } catch(e) {
+    showToast('error','Error', e.message); return;
+  }
+  closeEditModal();
+  showToast('success','Updated','Member details saved successfully.');
+  renderMembers();
+  renderSlots();
+  renderDashboard();
+}
+
+// ===================== DELETE MEMBER =====================
+function deleteMember(collegeId){
+  if(!confirm('Delete member '+collegeId+'? This also removes their attendance records. This cannot be undone.')){return;}
+  try {
+    saveMembers_delete(collegeId);
+  } catch(e) {
+    showToast('error','Error', e.message); return;
+  }
+  showToast('success','Deleted','Member '+collegeId+' removed.');
+  renderMembers();
+  renderSlots();
+  renderDashboard();
+}
+
+// ===================== ATTENDANCE =====================
+function generateAttendance(){
+  var date=document.getElementById('att-date').value;
+  var slotFilter=document.getElementById('att-slot-select').value;
+  if(!date){showToast('error','Date Required','Please select a date.');return;}
+  var members=getMembers();
+  var filtered=slotFilter?members.filter(function(m){return m.slotId===slotFilter}):members;
+  var att=getAttendance();
+  var table=document.getElementById('att-table');
+  var empty=document.getElementById('att-empty');
+  if(!filtered.length){
+    table.style.display='none';
+    empty.textContent='No members found for this slot.';
+    empty.style.display='block';
+    return;
+  }
+  empty.style.display='none';
+  table.style.display='table';
+  var tbody=document.getElementById('att-tbody');
+  tbody.innerHTML=filtered.map(function(m,i){
+    var key=date+'_'+m.collegeId;
+    var status=att[key]||'absent';
+    var sl=slotById(m.slotId);
+    return '<tr id="att-row-'+m.collegeId+'">'+
+      '<td>'+(i+1)+'</td>'+
+      '<td>'+m.name+'</td>'+
+      '<td>'+m.collegeId+'</td>'+
+      '<td>'+m.branch+'</td>'+
+      '<td>'+m.year+'</td>'+
+      '<td>'+sl.time+'</td>'+
+      '<td><span class="erp-badge">'+m.erpRef+'</span></td>'+
+      '<td><span class="att-status '+(status==='present'?'att-present':'att-absent')+'" id="att-status-'+m.collegeId+'">'+
+        (status==='present'?'✅ Present':'❌ Absent')+'</span></td>'+
+      '<td>'+
+        '<button class="att-btn att-btn-present" onclick="markAttendance(\''+date+'\',\''+m.collegeId+'\',\'present\')">Present</button> '+
+        '<button class="att-btn att-btn-absent" onclick="markAttendance(\''+date+'\',\''+m.collegeId+'\',\'absent\')">Absent</button>'+
+      '</td>'+
+    '</tr>';
+  }).join('');
+}
+
+function markAttendance(date,collegeId,status){
+  saveAttendanceMark(date, collegeId, status);
+  var el=document.getElementById('att-status-'+collegeId);
+  if(el){
+    el.className='att-status '+(status==='present'?'att-present':'att-absent');
+    el.textContent=status==='present'?'✅ Present':'❌ Absent';
+  }
+  showToast('success','Attendance Marked',collegeId+' marked '+status);
+}
+
+function exportAttendance(){
+  var date=document.getElementById('att-date').value||new Date().toISOString().split('T')[0];
+  var members=getMembers();
+  var att=getAttendance();
+  var rows=[['#','Name','College ID','Branch','Year','Slot','ERP Ref','Status']];
+  members.forEach(function(m,i){
+    var key=date+'_'+m.collegeId;
+    var status=att[key]||'absent';
+    rows.push([i+1,m.name,m.collegeId,m.branch,m.year,slotById(m.slotId).time,m.erpRef,status]);
+  });
+  downloadCSV(rows,'attendance_'+date+'.csv');
+}
+
+// ===================== ID CARDS =====================
+function renderIDCards(){
+  var q=(document.getElementById('id-search').value||'').toLowerCase();
+  var members=getMembers().filter(function(m){
+    return !q||(m.name.toLowerCase().includes(q)||m.collegeId.toLowerCase().includes(q));
+  });
+  var g=document.getElementById('id-cards-grid');
+  var empty=document.getElementById('id-empty');
+  if(!members.length){g.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  g.innerHTML=members.map(function(m){return buildIDCard(m);}).join('');
+}
+
+function buildIDCard(m){
+  var gid=gymId(m);
+  var sl=slotById(m.slotId);
+  var init=(m.name||'?').split(' ').map(function(w){return w[0]}).join('').toUpperCase().slice(0,2);
+  return '<div class="id-card" id="card-'+m.collegeId+'">'+
+    '<div class="id-card-header">'+
+    '<div class="id-card-ht"><h3>KL UNIVERSITY</h3><p>Department of Physical Education · Gym Membership</p></div>'+
+    '</div>'+
+    '<div class="id-card-body">'+
+    '<div class="id-card-top">'+
+    '<div class="id-avatar">'+init+'</div>'+
+    '<div><div class="id-name">'+m.name+'</div>'+
+    '<div class="id-gymid">'+gid+'</div>'+
+    '<div class="id-dept">'+m.branch+' · '+m.year+'</div></div>'+
+    '</div>'+
+    '<div class="id-details">'+
+    '<div class="id-detail"><div class="id-detail-label">College ID</div><div class="id-detail-value">'+m.collegeId+'</div></div>'+
+    '<div class="id-detail"><div class="id-detail-label">Phone</div><div class="id-detail-value">'+m.phone+'</div></div>'+
+    '<div class="id-detail"><div class="id-detail-label">Slot</div><div class="id-detail-value">'+sl.time+'</div></div>'+
+    '<div class="id-detail"><div class="id-detail-label">Membership</div><div class="id-detail-value">'+m.membership+'</div></div>'+
+    '<div class="id-detail"><div class="id-detail-label">Join Date</div><div class="id-detail-value">'+(m.joinDate||'–')+'</div></div>'+
+    '<div class="id-detail"><div class="id-detail-label">ERP Ref</div><div class="id-detail-value">'+m.erpRef+'</div></div>'+
+    '</div></div>'+
+    '<div class="id-footer"><span>'+m.gender+' · '+m.year+'</span><span class="id-validity">Valid: '+validUntil(m)+'</span></div>'+
+    '<button class="print-btn" onclick="printCard(\''+m.collegeId+'\')">🖨 Print / Download ID</button>'+
+  '</div>';
+}
+
+function printCard(collegeId){
+  var card=document.getElementById('card-'+collegeId);
+  if(!card){showToast('error','Error','Card not found.');return;}
+  var w=window.open('','_blank','width=500,height=700');
+  w.document.write('<'+'html><'+'head><title>KLU Gym ID<\/title><'+'style>'+
+    'body{font-family:Inter,sans-serif;background:#fff;padding:20px}'+
+    '.id-card{border:2px solid #c0392b;border-radius:14px;overflow:hidden;max-width:380px;background:linear-gradient(135deg,#111 0%,#1a0808 100%);color:#f5f5f5}'+
+    '.id-card-header{background:#c0392b;padding:10px;color:#fff;font-weight:700}'+
+    '.id-card-body{padding:14px}.id-card-top{display:flex;gap:10px;margin-bottom:10px}'+
+    '.id-avatar{width:56px;height:56px;border-radius:9px;background:#222;border:2px solid #c0392b;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#e74c3c}'+
+    '.id-name{font-size:14px;font-weight:900}.id-gymid{font-size:11px;color:#e74c3c;font-weight:700}'+
+    '.id-dept{font-size:9px;color:#aaa}.id-details{display:grid;grid-template-columns:1fr 1fr;gap:5px}'+
+    '.id-detail{background:#222;border-radius:5px;padding:5px 7px}.id-detail-label{color:#777;font-size:8px;text-transform:uppercase}'+
+    '.id-detail-value{color:#fff;font-size:11px;font-weight:600}.id-footer{background:#1a1a1a;padding:8px 14px;display:flex;justify-content:space-between;font-size:9px;color:#777}'+
+    '.id-validity{background:#c0392b;color:#fff;font-size:8px;padding:2px 7px;border-radius:4px}'+
+    '@media print{button{display:none}}'+
+    '<\/style><\/head><body>'+card.outerHTML+'<br><button onclick="window.print()">Print<\/button><\/body><\/html>');
+  w.document.close();
+}
+function printAllCards(){window.print();}
+
+// ===================== REPORTS =====================
+function renderReportSummary(){
+  var members=getMembers();
+  document.getElementById('rpt-total').textContent=members.length;
+  document.getElementById('rpt-sem').textContent=members.filter(function(m){return m.membership==='Semester'}).length;
+  document.getElementById('rpt-annual').textContent=members.filter(function(m){return m.membership==='Annual'}).length;
+  var att=getAttendance();
+  document.getElementById('rpt-att').textContent=Object.keys(att).length;
+}
+
+function renderReports(){
+  renderReportSummary();
+  var type=document.getElementById('rpt-type').value;
+  var q=(document.getElementById('rpt-search').value||'').toLowerCase();
+  var thead=document.getElementById('rpt-thead');
+  var tbody=document.getElementById('rpt-tbody');
+  var empty=document.getElementById('rpt-empty');
+
+  if(type==='members'){
+    thead.innerHTML='<tr><th>#</th><th>Name</th><th>College ID</th><th>Branch</th><th>Year</th><th>Phone</th><th>ERP Ref</th><th>Slot</th><th>Membership</th><th>Valid Until</th></tr>';
+    var members=getMembers().filter(function(m){
+      return !q||(m.name.toLowerCase().includes(q)||m.collegeId.toLowerCase().includes(q)||m.branch.toLowerCase().includes(q));
+    });
+    if(!members.length){tbody.innerHTML='';empty.style.display='block';return;}
+    empty.style.display='none';
+    tbody.innerHTML=members.map(function(m,i){
+      return '<tr><td>'+(i+1)+'</td><td>'+m.name+'</td><td>'+m.collegeId+'</td><td>'+m.branch+'</td><td>'+m.year+'</td>'+
+        '<td>'+m.phone+'</td><td><span class="erp-badge">'+m.erpRef+'</span></td><td>'+slotById(m.slotId).time+'</td>'+
+        '<td>'+m.membership+'</td><td>'+validUntil(m)+'</td></tr>';
+    }).join('');
+  } else {
+    thead.innerHTML='<tr><th>#</th><th>Date</th><th>College ID</th><th>Name</th><th>Slot</th><th>Status</th></tr>';
+    var att=getAttendance();
+    var members=getMembers();
+    var rows=[];
+    Object.keys(att).forEach(function(key){
+      var parts=key.split('_');
+      var date=parts[0]; var cid=parts[1];
+      var m=members.find(function(x){return x.collegeId===cid});
+      if(!m)return;
+      if(q&&!(m.name.toLowerCase().includes(q)||cid.toLowerCase().includes(q))){return;}
+      rows.push({date:date,collegeId:cid,name:m.name,slot:slotById(m.slotId).time,status:att[key]});
+    });
+    rows.sort(function(a,b){return b.date.localeCompare(a.date)});
+    if(!rows.length){tbody.innerHTML='';empty.style.display='block';return;}
+    empty.style.display='none';
+    tbody.innerHTML=rows.map(function(r,i){
+      return '<tr><td>'+(i+1)+'</td><td>'+r.date+'</td><td>'+r.collegeId+'</td><td>'+r.name+'</td><td>'+r.slot+'</td>'+
+        '<td><span class="att-status '+(r.status==='present'?'att-present':'att-absent')+'">'+(r.status==='present'?'✅ Present':'❌ Absent')+'</span></td></tr>';
+    }).join('');
+  }
+}
+
+function exportReport(){
+  var type=document.getElementById('rpt-type').value;
+  if(type==='members'){exportMembers();}
+  else {exportAttendance();}
+}
+
+// ===================== STUDENT VIEWS =====================
+function renderStudentDashboard(){
+  if(!currentMember)return;
+  var m=currentMember;
+  // Refresh from storage in case updated
+  var members=getMembers();
+  currentMember=members.find(function(x){return x.collegeId===m.collegeId})||m;
+  var sm=currentMember;
+  document.getElementById('stu-welcome-sub').textContent='Welcome back, '+sm.name+'! Your gym membership is active.';
+  document.getElementById('stu-stat-slot').textContent=slotById(sm.slotId).time||'–';
+  document.getElementById('stu-stat-membership').textContent=sm.membership;
+  document.getElementById('stu-stat-valid').textContent=validUntil(sm);
+  // Count attendance
+  var att=getAttendance();
+  var pCount=Object.keys(att).filter(function(k){return k.endsWith('_'+sm.collegeId)&&att[k]==='present'}).length;
+  document.getElementById('stu-stat-present').textContent=pCount;
+  document.getElementById('stu-info-name').textContent=sm.name;
+  document.getElementById('stu-info-id').textContent=sm.collegeId;
+  document.getElementById('stu-info-branch').textContent=sm.branch;
+  document.getElementById('stu-info-year').textContent=sm.year;
+  document.getElementById('stu-info-phone').textContent=sm.phone;
+  document.getElementById('stu-info-erp').textContent=sm.erpRef||'–';
+  document.getElementById('stu-info-gymid').textContent=gymId(sm);
+}
+
+function renderMyIDCard(){
+  if(!currentMember)return;
+  var w=document.getElementById('my-id-card-wrap');
+  w.innerHTML=buildIDCard(currentMember);
+}
+
+function renderMyAttendance(){
+  if(!currentMember)return;
+  var att=getAttendance();
+  var cid=currentMember.collegeId;
+  var sl=slotById(currentMember.slotId);
+  var records=Object.keys(att).filter(function(k){return k.endsWith('_'+cid)}).map(function(k){
+    return {date:k.split('_')[0],status:att[k]};
+  }).sort(function(a,b){return b.date.localeCompare(a.date)});
+  var present=records.filter(function(r){return r.status==='present'}).length;
+  var absent=records.filter(function(r){return r.status==='absent'}).length;
+  var total=records.length;
+  document.getElementById('stu-att-present').textContent=present;
+  document.getElementById('stu-att-absent').textContent=absent;
+  document.getElementById('stu-att-pct').textContent=total?Math.round(present/total*100)+'%':'0%';
+  var tbody=document.getElementById('stu-att-tbody');
+  var empty=document.getElementById('stu-att-empty');
+  if(!records.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  tbody.innerHTML=records.map(function(r,i){
+    return '<tr><td>'+(i+1)+'</td><td>'+r.date+'</td><td>'+sl.time+'</td>'+
+      '<td><span class="att-status '+(r.status==='present'?'att-present':'att-absent')+'">'+(r.status==='present'?'✅ Present':'❌ Absent')+'</span></td></tr>';
+  }).join('');
+}
+
+// ===================== TOAST =====================
+function showToast(type,title,msg){
+  var icons={success:'✅',error:'❌',warning:'⚠️'};
+  var t=document.createElement('div');
+  t.className='toast '+type;
+  t.innerHTML='<span class="toast-icon">'+icons[type]+'</span><div class="toast-body"><div class="toast-title">'+title+'</div><div class="toast-msg">'+msg+'</div></div>';
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(function(){
+    t.style.animation='fadeOut .3s ease forwards';
+    setTimeout(function(){t.remove();},300);
+  },3200);
+}
+
+// ===================== CSV EXPORT =====================
+function downloadCSV(rows,filename){
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+(c+'').replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=filename;
+  a.click();
+}
+
+// ===================== INIT =====================
+showHome();
+</script>
+</body>
+</html>
